@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Roulette</title>
+
+<!-- Telegram WebApp -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #0f0f1a, #1b1b2f);
+  color: white;
+  text-align: center;
+}
+
+.header {
+  padding: 15px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.balance {
+  margin: 10px;
+  font-size: 18px;
+}
+
+.roulette-container {
+  margin: 20px auto;
+  width: 90%;
+  max-width: 350px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid #6c63ff;
+  background: #111;
+}
+
+.roulette {
+  display: flex;
+  transition: transform 3s cubic-bezier(0.15, 0.85, 0.35, 1);
+}
+
+.item {
+  min-width: 100px;
+  padding: 15px;
+  margin: 10px;
+  background: #222;
+  border-radius: 10px;
+  border: 2px solid #444;
+}
+
+.item.common { border-color: #aaa; }
+.item.rare { border-color: #4fc3f7; }
+.item.epic { border-color: #ba68c8; }
+.item.legendary { border-color: #ffb74d; }
+
+.pointer {
+  width: 0;
+  height: 0;
+  margin: 10px auto;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 18px solid #ff5252;
+}
+
+button {
+  margin-top: 15px;
+  padding: 12px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #6c63ff;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+</style>
+</head>
+<body>
+
+<div class="header">🎁 Gift Roulette</div>
+
+<div class="balance">💰 Баланс: <span id="balance">100</span></div>
+
+<div class="roulette-container">
+  <div class="roulette" id="roulette"></div>
+</div>
+
+<div class="pointer"></div>
+
+<button id="openCase">🎰 Открыть бесплатный кейс</button>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+let balance = 100;
+let freeCaseUsed = false;
+
+const items = [
+  { name: "10 💎", value: 10, class: "common" },
+  { name: "25 💎", value: 25, class: "rare" },
+  { name: "50 💎", value: 50, class: "epic" },
+  { name: "100 💎", value: 100, class: "legendary" }
+];
+
+const roulette = document.getElementById("roulette");
+const balanceEl = document.getElementById("balance");
+const btn = document.getElementById("openCase");
+
+// создаём ленту
+function generateRoulette() {
+  roulette.innerHTML = "";
+  for (let i = 0; i < 20; i++) {
+    const item = items[Math.floor(Math.random() * items.length)];
+    const div = document.createElement("div");
+    div.className = "item " + item.class;
+    div.innerText = item.name;
+    roulette.appendChild(div);
+  }
+}
+
+generateRoulette();
+
+btn.onclick = () => {
+  if (freeCaseUsed) return;
+
+  freeCaseUsed = true;
+  btn.disabled = true;
+
+  generateRoulette();
+
+  const winIndex = Math.floor(Math.random() * items.length);
+  const winItem = items[winIndex];
+
+  const offset = -(winIndex * 120 + 600);
+  roulette.style.transform = `translateX(${offset}px)`;
+
+  setTimeout(() => {
+    balance += winItem.value;
+    balanceEl.innerText = balance;
+
+    tg.showPopup({
+      title: "🎉 Победа!",
+      message: `Ты выиграл ${winItem.name}`,
+      buttons: [{type: "ok"}]
+    });
+  }, 3000);
+};
+</script>
+
+</body>
+</html>
